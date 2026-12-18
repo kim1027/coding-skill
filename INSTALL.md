@@ -1,6 +1,7 @@
-# 安装 coding-standards(写给 AI agent)
+# 安装 coding-standards 与 seo-geo-standards(写给 AI agent)
 
-用户让你「按这个文件安装 coding-standards」时，照下面三步做。每一步做完，把结果(装到了哪、改了哪个文件)报给用户;
+本仓库有两个 skill:`coding-standards`(编码规范，入口)和 `seo-geo-standards`(公开页的 SEO / GEO 清单，由前者在需要时引过去)。
+用户让你「按这个文件安装 coding-standards」时，照下面三步把两个都装上。每一步做完，把结果(装到了哪、改了哪个文件)报给用户;
 某一步做不了就说明原因并停下，不要猜路径。
 
 ## 1. 装 skill
@@ -24,17 +25,20 @@ npx skills add kim1027/coding-skill -g -a <agent> -y
 
 不在表里的跑 `npx skills add kim1027/coding-skill -g`,在它列出的 agent 里选。
 
-装完 `~/.agents/skills/coding-standards/SKILL.md` 一定存在。Codex、Cursor、Gemini CLI、opencode 直接读 `~/.agents/skills`;
-Claude Code、Antigravity 会在各自的 skills 目录(`~/.claude/skills`、`~/.gemini/config/skills`)里多一个指向它的软链。
+`-y` 会把两个 skill 一起装上。装完 `~/.agents/skills/coding-standards/SKILL.md` 与 `~/.agents/skills/seo-geo-standards/SKILL.md`
+一定存在。Codex、Cursor、Gemini CLI、opencode 直接读 `~/.agents/skills`;Claude Code、Antigravity 会在各自的 skills 目录
+(`~/.claude/skills`、`~/.gemini/config/skills`)里多出指向它们的软链。
 
 没有 node 也没有 bun 时，手动装:
 
 ```bash
 git clone https://github.com/kim1027/coding-skill.git ~/.local/share/coding-skill
 mkdir -p ~/.agents/skills
-ln -s ~/.local/share/coding-skill/skills/coding-standards ~/.agents/skills/coding-standards
-# Claude Code 再加一条(Antigravity 同理，目录换成 ~/.gemini/config/skills):
-ln -s ../../.agents/skills/coding-standards ~/.claude/skills/coding-standards
+for s in coding-standards seo-geo-standards; do
+  ln -s ~/.local/share/coding-skill/skills/$s ~/.agents/skills/$s
+  # Claude Code 再加这一条(Antigravity 同理，目录换成 ~/.gemini/config/skills,前缀 ../../../)
+  ln -s ../../.agents/skills/$s ~/.claude/skills/$s
+done
 ```
 
 ## 2. 在你的全局说明文件里加一段
@@ -90,6 +94,6 @@ Claude Code 用这段(多一行 `@` 导入，启动时直接把整份规范导�
 
 ## 3. 验证
 
-- `ls ~/.agents/skills/coding-standards/SKILL.md` 有输出。
+- `ls ~/.agents/skills/coding-standards/SKILL.md ~/.agents/skills/seo-geo-standards/SKILL.md` 两个都有输出。
 - 第 2 步的文件里能 grep 到 `coding-skill:begin`,且只有一处。
-- 告诉用户：新开一个会话后生效;以后更新跑 `npx skills update coding-standards -g`。
+- 告诉用户：新开一个会话后生效;以后更新跑 `npx skills update coding-standards seo-geo-standards -g`。
